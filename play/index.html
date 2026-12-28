@@ -60,9 +60,13 @@ h1 {font:normal clamp(20px,4.4vmin,44px)/1.1 Oddball,Arial,sans-serif;margin:0}
 <script src="index.js"></script>
 <script>
 'use strict';
-const settings = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":54254040,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const settings = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":54257584,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // Whether there is a room server at /socket of this host. stream.py --no-rooms turns it off for a plain web page.
-window.OddballsRooms = false;
+window.OddballsRooms = true;
+// Address of a room server on another host. Empty means /socket of this host. stream.py --server fills it in.
+window.OddballsServer = 'wss://0qohjo3.cserverhost.cloud';
+// True when the browser draws without the graphics card. The game then starts on its lightest settings.
+window.OddballsSoft = false;
 const byId = id => document.getElementById(id);
 const stage = byId('entrance'), line = byId('line'), phase = byId('phase');
 const invitation = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
@@ -86,6 +90,35 @@ function fail(message) {
   byId('try').style.display='block';
   byId('try').onclick=()=>location.reload();
   byId('try').focus();
+}
+
+// Without the graphics card the processor draws every picture. It gets hot and loud, and the game still crawls.
+function drawnByProcessor() {
+  const quick=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
+  const gl=quick||document.createElement('canvas').getContext('webgl2');
+  if (!gl) return false;
+  const info=gl.getExtension('WEBGL_debug_renderer_info');
+  const name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return !quick || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+}
+function warn(go) {
+  console.warn('GSN_NO_GRAPHICS_CARD');
+  window.OddballsSoft=true;
+  phase.textContent='Graphics card is off';
+  line.textContent='This browser is not using your graphics card, so the game would be slow and your computer loud. '
+    +'Open the browser settings, search for graphics acceleration, turn it on and restart the browser.';
+  byId('rail').style.visibility='hidden';
+  const on=byId('try');
+  on.textContent='Play anyway';
+  on.style.display='block';
+  on.onclick=()=>{
+    on.style.display='none'; on.textContent='Try again';
+    byId('rail').style.visibility='';
+    phase.textContent='Rolling in'; line.textContent='Connecting to the studio';
+    go();
+  };
+  on.focus();
 }
 
 // The engine builds a shader the moment something is drawn for the first time and waits for it.
@@ -464,7 +497,10 @@ if (location.protocol==='file:') {
   const missing=Engine.getMissingFeatures({threads:false});
   if (missing.length) {
     fail('Enable hardware acceleration in a WebGL 2 browser. Missing '+missing.join(', ')+'.');
-  } else {
+  } else if (drawnByProcessor()) warn(play);
+  else play();
+}
+function play() {
     OddballsPress.open(byId('canvas'));
     const lights=OddballsPress.want('title');
     const engine=new Engine(settings);
@@ -492,7 +528,6 @@ if (location.protocol==='file:') {
       console.error(e);
       fail('The broadcast did not load. Check the connection and try again.');
     });
-  }
 }
 </script>
 </body>
