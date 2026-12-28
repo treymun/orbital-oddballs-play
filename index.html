@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital Oddballs</title>
+<meta name="description" content="Eight aliens in glass balls, ten games and 142 places to roll. A party game for one to four players that runs in your browser.">
+<meta name="theme-color" content="#f6e8c8">
+<meta property="og:title" content="Orbital Oddballs">
+<meta property="og:description" content="Eight aliens in glass balls, ten games, 142 places to roll. Play it in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://treymun.github.io/orbital-oddballs-play/media/share.jpg">
+<link rel="icon" href="media/icon.png">
+<link rel="preload" href="fonts/Oddball.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="course" aria-hidden="true"></svg>
+<div id="ball" aria-hidden="true"><img src="media/ball.png" alt=""></div>
+
+<header class="top">
+  <div class="title">
+    <h1><span>Orbital</span> Oddballs</h1>
+    <p class="lead">Eight aliens in glass balls. Ten games. One very breakable solar system. For one to four players on the same screen.</p>
+    <nav class="menu" aria-label="Main">
+      <a class="row play" href="play/">Play in your browser</a>
+      <a class="row" href="#games">The ten games</a>
+      <a class="row" href="#places">The places</a>
+      <a class="row" href="#aliens">The aliens</a>
+      <a class="row" href="#controls">How to steer</a>
+    </nav>
+  </div>
+  <figure class="frame" id="reel">
+    <video muted loop playsinline preload="metadata" poster="media/race.jpg" data-src="media/race.mp4" aria-label="An alien in a glass ball races down a lane in the sea"></video>
+    <button class="sound" type="button" aria-pressed="false">Sound on</button>
+  </figure>
+</header>
+
+<main>
+<section id="games">
+  <h2>Pick a game</h2>
+  <div class="games">
+    <ol class="list" id="list"></ol>
+    <div class="stage" id="stage">
+      <figure class="picture"><video muted loop playsinline preload="none"></video></figure>
+      <p class="say"></p>
+      <button class="sound" type="button" aria-pressed="false">Sound on</button>
+      <p class="tip"></p>
+    </div>
+  </div>
+</section>
+
+<section id="places">
+  <h2>142 places to roll</h2>
+  <p class="note">Every picture is one map, straight out of the game. <b id="place">Pick one for its name.</b></p>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<section id="aliens">
+  <h2>Who’s rolling?</h2>
+  <ul class="grid" id="grid"></ul>
+</section>
+
+<section id="controls">
+  <h2>How to steer</h2>
+  <div class="how">
+    <table>
+      <thead><tr><td></td><th scope="col">Keyboard</th><th scope="col">Gamepad</th><th scope="col">Touch</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Roll, steer, aim</th><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</td><td>Left stick</td><td>Drag on the left</td></tr>
+        <tr><th scope="row">Punch, jump, use</th><td><kbd>Space</kbd></td><td><kbd>A</kbd></td><td>Big button</td></tr>
+        <tr><th scope="row">Brake, guard</th><td><kbd>Shift</kbd></td><td><kbd>B</kbd></td><td>Small button</td></tr>
+        <tr><th scope="row">Pause</th><td><kbd>Esc</kbd></td><td>Start</td><td>Corner button</td></tr>
+      </tbody>
+    </table>
+    <div class="plain">
+      <p>Two people can share a keyboard: player 2 joins with <kbd>J</kbd> and plays with the arrows, <kbd>Enter</kbd> and <kbd>Ctrl</kbd>.</p>
+      <p>With gamepads it’s up to four, on a split screen where the game needs one.</p>
+      <p>Computer players fill the empty seats, from Easy to Expert.</p>
+    </div>
+  </div>
+</section>
+
+<section id="before">
+  <h2>Before you roll</h2>
+  <ul class="facts">
+    <li><b>A computer works best.</b> Use Chrome or Edge with a graphics card from the last few years. Phones and tablets are an experiment.</li>
+    <li><b>The first visit loads about <span id="first">64</span> MB.</b> Each new map loads its own scenery after that, usually 30 to 70 MB, so take Wi-Fi.</li>
+    <li><b>Your unlocks stay in this browser.</b> Clearing its site data clears them too.</li>
+    <li><b>No online rooms here.</b> This page plays on one screen.</li>
+  </ul>
+  <a class="row play big" href="play/">Play now</a>
+</section>
+</main>
+
+<footer>
+  <p>Orbital Oddballs. Models and reference art were created with Meshy and OpenAI image generation, then modelled, rigged, animated and rebuilt in Blender. The music, voices and sounds were made with ElevenLabs. It runs on the <a href="https://godotengine.org">Godot Engine</a>.</p>
+  <p><a href="licenses/">Licences and notices</a></p>
+</footer>
+<script src="roll.js" defer></script>
+</body>
+</html>
