@@ -57,10 +57,404 @@ h1 {font:normal clamp(20px,4.4vmin,44px)/1.1 Oddball,Arial,sans-serif;margin:0}
   </div>
 </section>
 <div id="wide"><img alt="" src="index.png"><div>Turn your phone sideways to play</div></div>
-<script src="index.js"></script>
 <script>
 'use strict';
-const settings = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":58513392,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// What stream.py knows about its files: the mark of the engine, [bytes here, bytes unpacked, mark] of the first pack,
+// [number, mark, bytes here, bytes unpacked] of the packs of the title, the mark of press.json. A plain export has none of it and starts the way the engine does it by itself.
+window.OddballsKit = {"engine":"5554713f457955f7","pack":[14954299,33973916,"a9243e17669fe777d81cce9337f1c4ad"],"title":[[0,"e94267a3e4e1fe94a95475c276432efa",10664753,22675644],[1,"bdc995971ed5c8c24de70306f6cca824",11563218,20739064]],"press":"05240dc5670b7fde"};
+
+// Fetches crates (tools/web/stream.py), checks them, unpacks them and keeps them for the next visit, all of it beside
+// the page: while the engine starts or builds a map, this page stands still, and a download with it.
+// They are kept under the mark of their content, so after an update only what changed is fetched again, and old and
+// new can never mix: a file that is not what this page expects is refused.
+window.OddballsDepot = (()=>{
+  // The four functions below run in helpers of their own, so they use nothing from outside.
+  function craft() {
+    // LZMA without a header (lc 0, lp 2, pb 2), after the description of the format. Everything lives in locals,
+    // and reading one bit is written out wherever it is needed: called as a function it takes three times as long.
+    function unpack(src,out) {
+      const probs=new Uint16Array(1984+(768<<2)).fill(1024);
+      // offsets: isMatch 0 (192), isRep 192 (12), isRepG0 204, isRepG1 216, isRepG2 228, isRep0Long 240 (192), posSlot 432 (256), posSpecial 688 (115), align 816 (16), lenCoder 832 (514: choice,choice2,low 128@+2,mid 128@+130,high 256@+258), repLen 1346, literal 1984
+      const LIT=1984, end=out.length;
+      let p=1, at=0, range=-1, code=0, state=0, rep0=0, rep1=0, rep2=0, rep3=0, i=0, q=0, b=0, m=0, prev=0;
+      for(i=0;i<4;i++)code=(code<<8)|src[p++];
+      // range and code are unsigned 32 bit numbers in signed ones: every comparison needs >>>0.
+      while(at<end){
+        const ps=at&3;
+        i=(state<<4)+ps; q=probs[i]; b=Math.imul(range>>>11,q);
+        if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+          let o=LIT+768*(at&3); m=1;
+          if(state>=7){
+            let mb=out[at-rep0-1], off=256;
+            while(m<256){ mb<<=1; const bit=mb&off; i=o+off+bit+m; q=probs[i]; b=Math.imul(range>>>11,q);
+              if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1;off&=~bit}
+              else{range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1;off&=bit}
+              if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} }
+          } else while(m<256){ i=o+m; q=probs[i]; b=Math.imul(range>>>11,q);
+              if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1}
+              else{range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1}
+              if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} }
+          prev=m&255; out[at++]=prev; state=state<4?0:state<10?state-3:state-6;
+          continue;
+        }
+        range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+        let len=0, lbase=0;
+        i=192+state; q=probs[i]; b=Math.imul(range>>>11,q);
+        if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+          rep3=rep2;rep2=rep1;rep1=rep0; state=state<7?7:10; lbase=832;
+        } else {
+          range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+          i=204+state; q=probs[i]; b=Math.imul(range>>>11,q);
+          if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+            i=240+(state<<4)+ps; q=probs[i]; b=Math.imul(range>>>11,q);
+            if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+              state=state<7?9:11; prev=out[at-rep0-1]; out[at++]=prev; continue; }
+            range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+          } else { range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+            let d;
+            i=216+state; q=probs[i]; b=Math.imul(range>>>11,q);
+            if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} d=rep1; }
+            else { range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+              i=228+state; q=probs[i]; b=Math.imul(range>>>11,q);
+              if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} d=rep2; }
+              else { range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} d=rep3; rep3=rep2; }
+              rep2=rep1; }
+            rep1=rep0; rep0=d; }
+          state=state<7?8:11; lbase=1346;
+        }
+        // length
+        let n=3, t=0; i=lbase; q=probs[i]; b=Math.imul(range>>>11,q);
+        if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} t=lbase+2+(ps<<3); len=2; }
+        else { range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]}
+          i=lbase+1; q=probs[i]; b=Math.imul(range>>>11,q);
+          if((code>>>0)<(b>>>0)){ range=b; probs[i]=q+((2048-q)>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} t=lbase+130+(ps<<3); len=10; }
+          else { range=(range-b)|0; code=(code-b)|0; probs[i]=q-(q>>>5); if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} t=lbase+258; len=18; n=8; } }
+        m=1; const top=1<<n;
+        while(m<top){ i=t+m; q=probs[i]; b=Math.imul(range>>>11,q);
+          if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1} else {range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1}
+          if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} }
+        len+=m-top;
+        if(lbase===832){
+          t=432+((len>5?3:len-2)<<6); m=1;
+          while(m<64){ i=t+m; q=probs[i]; b=Math.imul(range>>>11,q);
+            if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1} else {range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1}
+            if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} }
+          const slot=m-64;
+          if(slot<4)rep0=slot;
+          else { let k=(slot>>>1)-1; rep0=(2|(slot&1));
+            if(slot<14){ rep0<<=k; t=688+rep0-slot; let s=0; m=1;
+              while(s<k){ i=t+m-1; q=probs[i]; b=Math.imul(range>>>11,q);
+                if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1} else {range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1;rep0+=1<<s}
+                if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} s++; }
+            } else { k-=4; while(k-->0){ range>>>=1; if((code>>>0)>=(range>>>0)){code=(code-range)|0;rep0=(rep0<<1)|1}else rep0<<=1; if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} }
+              rep0<<=4; m=1; for(let s=0;s<4;s++){ i=816+m; q=probs[i]; b=Math.imul(range>>>11,q);
+                if((code>>>0)<(b>>>0)){range=b;probs[i]=q+((2048-q)>>>5);m<<=1} else {range=(range-b)|0;code=(code-b)|0;probs[i]=q-(q>>>5);m=(m<<1)|1;rep0+=1<<s}
+                if((range>>>0)<16777216){range<<=8;code=(code<<8)|src[p++]} } }
+          }
+        }
+        let s=at-rep0-1; if(s<0||at+len>end)throw Error('damaged');
+        if(rep0>=len&&len>24){out.copyWithin(at,s,s+len);at+=len} else for(;len>0;len--)out[at++]=out[s++];
+        prev=out[at-1];
+      }
+    }
+    // SHA-256 for pages without crypto.subtle: a plain http address in the home network.
+    function digest(data) {
+      const K=[],H=[],n=data.length;
+      for (let i=2;K.length<64;i++) {
+        let prime=true;
+        for (let j=2;j*j<=i;j++) if (i%j===0) {prime=false;break}
+        if (!prime) continue;
+        if (H.length<8) H.push((Math.sqrt(i)%1)*4294967296|0);
+        K.push((Math.cbrt(i)%1)*4294967296|0);
+      }
+      const all=new Uint8Array((n+72)>>>6<<6), view=new DataView(all.buffer), w=new Int32Array(64);
+      all.set(data); all[n]=128;
+      view.setUint32(all.length-8,Math.floor(n/536870912)); view.setUint32(all.length-4,n<<3);
+      const turn=(x,k)=>(x>>>k)|(x<<(32-k));
+      for (let at=0;at<all.length;at+=64) {
+        for (let i=0;i<16;i++) w[i]=view.getInt32(at+4*i);
+        for (let i=16;i<64;i++) {
+          const a=w[i-15], b=w[i-2];
+          w[i]=w[i-16]+(turn(a,7)^turn(a,18)^(a>>>3))+w[i-7]+(turn(b,17)^turn(b,19)^(b>>>10))|0;
+        }
+        let [a,b,c,d,e,f,g,h]=H;
+        for (let i=0;i<64;i++) {
+          const t=h+(turn(e,6)^turn(e,11)^turn(e,25))+((e&f)^(~e&g))+K[i]+w[i]|0;
+          const u=(turn(a,2)^turn(a,13)^turn(a,22))+((a&b)^(a&c)^(b&c))|0;
+          h=g;g=f;f=e;e=d+t|0;d=c;c=b;b=a;a=t+u|0;
+        }
+        [a,b,c,d,e,f,g,h].forEach((x,i)=>{H[i]=H[i]+x|0});
+      }
+      return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+    }
+    async function mark(data) {
+      if (!(self.crypto && crypto.subtle)) return digest(data);
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
+    }
+    async function open(data,full,expected) {
+      if (await mark(data)!==expected) throw Error('damaged');
+      if (data.length===full) return data;
+      const out=new Uint8Array(full);
+      unpack(data,out);
+      return out;
+    }
+    return {mark,open};
+  }
+  // One who unpacks. Its work comes from the porter.
+  function hand(craft) {
+    onmessage=m=>{
+      const port=m.ports[0];
+      port.onmessage=async m=>{
+        const [id,data,full,expected]=m.data;
+        try {
+          const out=await craft.open(data,full,expected);
+          port.postMessage([id,out],[out.buffer]);
+        } catch(e) {
+          port.postMessage([id,null,String(e)]);
+        }
+      };
+    };
+  }
+  // Hands out the parts of a crate, always to the one with the least to do.
+  function share(ports,craft) {
+    const tasks=new Map(), load=ports.map(()=>0);
+    let count=0;
+    ports.forEach((port,k)=>{port.onmessage=m=>{
+      const [id,out,problem]=m.data, [ok,no]=tasks.get(id);
+      tasks.delete(id);
+      load[k]--;
+      if (out) ok(out); else no(Error(problem));
+    }});
+    return (data,full,expected)=>{
+      if (!ports.length) return craft.open(data,full,expected);
+      const k=load.indexOf(Math.min(...load));
+      load[k]++;
+      return new Promise((ok,no)=>{
+        tasks.set(++count,[ok,no]);
+        ports[k].postMessage([count,data,full,expected],[data.buffer]);
+      });
+    };
+  }
+  // Fetches and keeps. used() tells the page which one was used, for the order in which they have to go.
+  function porter(craft,work,base,used) {
+    // A shelf of this address in the browser's storage. The ordinary cache of a browser throws big files away.
+    const shelf=(async()=>self.caches?caches.open('oddballs-packs'):null)().catch(()=>null);
+    const place=name=>new URL('kept/'+name,base).href;
+    async function keep(name,data) {
+      try {
+        const s=await shelf;
+        if (!s) return;
+        await s.put(place(name),new Response(data));
+        used(name,data.length);
+      } catch(e) {
+        // No room. The game plays all the same.
+      }
+    }
+    async function kept(name) {
+      const s=await shelf, answer=s && await s.match(place(name)).catch(()=>null);
+      return answer && answer.body?answer:null;
+    }
+    async function drop(name) {
+      const s=await shelf;
+      used(name,0);
+      if (s) await s.delete(place(name)).catch(()=>{});
+    }
+    const text=new TextDecoder();
+    // came() hears how many bytes are here. The result is the Godot pack inside.
+    async function crate(file,name,bytes,full,fresh,came) {
+      const data=new Uint8Array(bytes);
+      let at=0, from=0, next=0, placed=0, jobs=[], head=null, out=null, stored=fresh?null:await kept(name);
+      async function look() {
+        if (!head && at>=12) {
+          const n=new DataView(data.buffer).getUint32(8,true);
+          if (text.decode(data.subarray(0,8))!=='ODDBALL1' || n>bytes-12) throw Error('not a crate');
+          if (at<12+n) return;
+          if (!(await craft.mark(data.slice(0,12+n))).startsWith(name)) throw Error('another version');
+          head=JSON.parse(text.decode(data.subarray(12,12+n)));
+          if (head.size!==full) throw Error('another size');
+          from=12+n;
+          out=new Uint8Array(full);
+        }
+        while (head && next<head.parts.length && at>=from+head.parts[next][0]) {
+          const [n,size,expected]=head.parts[next++], to=placed, whole=out;
+          const task=work(data.slice(from,from+n),size,expected).then(part=>{whole.set(part,to)});
+          task.catch(()=>{});
+          jobs.push(task);
+          placed+=size;
+          from+=n;
+        }
+      }
+      for (let round=0;;round++) {
+        const stop=new AbortController();
+        let timer;
+        const alive=()=>{clearTimeout(timer);timer=setTimeout(()=>stop.abort(),45000)};
+        try {
+          alive();
+          let answer=stored;
+          if (!answer) {
+            answer=await fetch(new URL(file+'?v='+name.slice(0,16),base),{signal:stop.signal,mode:'same-origin',redirect:'error',
+              credentials:'omit',headers:at?{Range:'bytes='+at+'-'}:{},cache:round||fresh?'reload':'default'});
+            if (!answer.ok || !answer.body) throw Error('no answer '+answer.status);
+            // Not every host goes on where it stopped.
+            if (at && answer.status!==206) {at=from=next=placed=0;head=null;jobs=[]}
+          }
+          const reader=answer.body.getReader();
+          for (;;) {
+            const part=await reader.read();
+            if (part.done) break;
+            if (part.value.length>bytes-at) throw Error('too long');
+            data.set(part.value,at);
+            at+=part.value.length;
+            came(at);
+            await look();
+            alive();
+          }
+          if (at!==bytes || from!==bytes) throw Error('incomplete');
+          await Promise.all(jobs);
+          if (stored) used(name,bytes); else keep(name,data);
+          return out;
+        } catch(e) {
+          stop.abort();
+          const wrong=/damaged|version|size|crate|long/.test(String(e));
+          if (stored || wrong) {
+            // Whatever is kept or on its way is of no use. Once more from the start, past every cache.
+            if (stored) await drop(name);
+            stored=null; head=null; jobs=[]; at=from=next=placed=0; fresh=true;
+          }
+          if (round>=(wrong?1:3)) throw e;
+          await new Promise(go=>setTimeout(go,wrong?50:900));
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+    }
+    // The names of all crates of this version, the one used last in front, with their sizes, and how much may stay.
+    async function tidy(row,most) {
+      const s=await shelf, known=new Map(row);
+      if (!s) return;
+      let left=most;
+      const here=new Set((await s.keys()).map(r=>r.url.split('/').pop()));
+      for (const name of here) if (!known.has(name)) await drop(name);
+      for (const [name,bytes] of row) if (here.has(name) && (left-=bytes)<0) await drop(name);
+    }
+    return {crate,tidy};
+  }
+  function serve(craft,share,porter,base) {
+    let agent;
+    onmessage=async m=>{
+      if (m.data==='begin') {
+        agent=porter(craft,share([...m.ports],craft),base,(name,bytes)=>postMessage(['used',name,bytes]));
+        return;
+      }
+      const [what,id,...rest]=m.data;
+      if (what==='tidy') {agent.tidy(...rest).catch(()=>{});return}
+      try {
+        let told=0;
+        const out=await agent.crate(...rest,at=>{if (at-told>65536 || at<told || at===rest[2]) {told=at;postMessage(['came',id,at])}});
+        postMessage(['done',id,out],[out.buffer]);
+      } catch(e) {
+        postMessage(['lost',id,String(e)]);
+      }
+    };
+  }
+
+  let used={};
+  try {used=JSON.parse(localStorage.getItem('oddballs-packs'))||{}} catch(e) {}
+  function note(name,bytes) {
+    if (bytes) used[name]=Date.now(); else delete used[name];
+    try {localStorage.setItem('oddballs-packs',JSON.stringify(used))} catch(e) {}
+  }
+  const base=location.href, tasks=new Map();
+  let helper=null, own=null, count=0;
+  const alone=()=>{const c=craft();return own||=porter(c,share([],c),base,note)};
+  try {
+    const worker=code=>new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));
+    helper=worker(`(${serve})((${craft})(),${share},${porter},${JSON.stringify(base)})`);
+    const most=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
+    const ports=Array.from({length:most},()=>{
+      const line=new MessageChannel();
+      worker(`(${hand})((${craft})())`).postMessage(0,[line.port1]);
+      return line.port2;
+    });
+    helper.postMessage('begin',ports);
+    helper.onmessage=m=>{
+      const [what,id,more]=m.data;
+      if (what==='used') {note(id,more);return}
+      const [ok,no,job]=tasks.get(id);
+      if (what==='came') {
+        job.completed=more;
+        if (job.whole && more===job.bytes) job.whole();
+        return;
+      }
+      tasks.delete(id);
+      if (what==='done') ok(more); else no(Error(more));
+    };
+    // It did not even start: the page does the work itself.
+    helper.onerror=e=>{
+      console.warn('GSN_HELPER',e.message);
+      helper=null;
+      for (const [,[ok,no,job,task]] of tasks) alone().crate(...task,at=>{job.completed=at}).then(ok,no);
+      tasks.clear();
+    };
+  } catch(e) {
+    helper=null;
+  }
+  return {
+    // job.completed is the number of bytes that came so far.
+    crate(file,name,bytes,full,job,fresh) {
+      const task=[file,name,bytes,full,!!fresh];
+      if (!helper) return alone().crate(...task,at=>{job.completed=at});
+      return new Promise((ok,no)=>{
+        tasks.set(++count,[ok,no,job,task]);
+        helper.postMessage(['crate',count,...task]);
+      });
+    },
+    // All crates of this version, [name, bytes], and how many bytes may stay.
+    tidy(crates,most) {
+      const row=crates.sort((a,b)=>(used[b[0]]||0)-(used[a[0]]||0));
+      if (helper) helper.postMessage(['tidy',0,row,most]); else alone().tidy(row,most).catch(()=>{});
+    }
+  };
+})();
+
+// The downloads begin before anything else on this page.
+window.OddballsFirst = OddballsKit && (()=>{
+  const version=OddballsKit.engine, [bytes,full,name]=OddballsKit.pack, job={completed:0,bytes};
+  const core=(async()=>{
+    // Straight from the network to the compiler: only then the browser keeps the finished machine code for the next visit.
+    const get=fresh=>fetch('index.wasm?v='+version,{credentials:'same-origin',cache:fresh?'reload':'default'});
+    for (let round=0;;round++) {
+      try {
+        const answer=await get(round>0);
+        if (!answer.ok) throw Error('no engine');
+        if (!WebAssembly.compileStreaming || !/^application\/wasm/.test(answer.headers.get('content-type')))
+          return await WebAssembly.compile(await answer.arrayBuffer());
+        return await WebAssembly.compileStreaming(answer);
+      } catch(e) {
+        if (round>2) throw e;
+        await new Promise(go=>setTimeout(go,900));
+      }
+    }
+  })();
+  // The scenery of the title comes right behind, while the engine starts with the first pack.
+  const title=OddballsKit.title.map(row=>({row,job:{completed:0,bytes:row[2]},pack:null}));
+  const follow=()=>{for (const t of title) if (!t.pack) {
+    const [id,name,bytes,full]=t.row;
+    t.pack=OddballsDepot.crate('venue'+id+'.zip',name,bytes,full,t.job);
+    t.pack.catch(()=>{});
+  }};
+  job.whole=follow;
+  const pack=OddballsDepot.crate('index.pck',name,bytes,full,job).then(out=>{follow();return out});
+  core.catch(()=>{}); pack.catch(()=>{});
+  const all=[job,...title.map(t=>t.job)], sum=all.reduce((n,j)=>n+j.bytes,0);
+  return {core,pack,title,share:()=>all.reduce((n,j)=>n+j.completed,0)/sum};
+})();
+</script>
+<script src="index.js?v=5554713f457955f7"></script>
+<script>
+'use strict';
+const settings = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":904926516,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+let engine=null;
 // Whether there is a room server at /socket of this host. stream.py --no-rooms turns it off for a plain web page.
 window.OddballsRooms = true;
 // Address of a room server on another host. Empty means /socket of this host. stream.py --server fills it in.
@@ -93,15 +487,6 @@ function fail(message) {
 }
 
 // Without the graphics card the processor draws every picture. It gets hot and loud, and the game still crawls.
-function drawnByProcessor() {
-  const quick=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true});
-  const gl=quick||document.createElement('canvas').getContext('webgl2');
-  if (!gl) return false;
-  const info=gl.getExtension('WEBGL_debug_renderer_info');
-  const name=String(gl.getParameter(info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return !quick || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-}
 function warn(go) {
   console.warn('GSN_NO_GRAPHICS_CARD');
   window.OddballsSoft=true;
@@ -128,14 +513,16 @@ function warn(go) {
 // Without the list, or for a shader that is not in it, everything works as it does by itself.
 // tools/web/press.py writes the list from recordings made with ?press=record.
 window.OddballsPress = (()=>{
-  if (typeof WebGL2RenderingContext==='undefined') return {open(){},want(){return {done:0,total:0}},mark(){},stats:{}};
+  if (typeof WebGL2RenderingContext==='undefined') return {open(){return true},begin(){},handed(){return true},want(){return {done:0,total:0}},rush(){},soon(){return 0},mark(){},stats:{}};
   const P=WebGL2RenderingContext.prototype, raw={};
   for (const name of Object.getOwnPropertyNames(P)) {
     const d=Object.getOwnPropertyDescriptor(P,name);
     if (typeof d.value==='function') raw[name]=d.value;
   }
   const recording=new URLSearchParams(location.search).get('press')==='record';
-  let gl=null, ext=null, book=null, settled=false, timer=0;
+  // Phones get warm: there early work never takes more than a quarter.
+  const phone=matchMedia('(pointer:coarse)').matches;
+  let gl=null, ext=null, book=null, settled=false, timer=0, pace=1;
   const texts=[], index=new Map(), prints=new Map(), jobs=new Map(), queue=[], busy=[];
   const stats={given:0,own:0,ms:0,slow:[]};
   // Recording: every pair of sources, and which of them were drawn with since the last mark.
@@ -167,12 +554,15 @@ window.OddballsPress = (()=>{
     raw.deleteShader.call(gl,v);
     raw.deleteShader.call(gl,f);
     print.program=q;
+    print.since=performance.now();
     print.state='busy';
     busy.push(print);
   }
   function finished(print) {
     print.state=raw.getProgramParameter.call(gl,print.program,gl.LINK_STATUS)?'ready':'bad';
     if (print.state==='ready') print.free.push(print.program);
+    // How much slower this computer is than the one the times in the list come from, over the last few.
+    if (print.cost>=200) pace+=.15*((performance.now()-print.since)/print.cost-pace);
     print.program=null;
     for (const job of print.jobs) job.done++;
     print.jobs.length=0;
@@ -188,7 +578,10 @@ window.OddballsPress = (()=>{
     }
     // Browsers that cannot build in the background get one at a time, so the page keeps moving.
     const most=ext?Math.min(20,Math.max(6,navigator.hardwareConcurrency||4)):1, until=performance.now()+7;
+    // What nobody has asked for yet leaves half of the processor to the menus, or most of it: want(), last.
+    const cores=navigator.hardwareConcurrency||4, few=Math.max(1,Math.min(6,cores>>2)), half=phone?few:Math.max(1,Math.min(12,cores>>1));
     while (queue.length && busy.length<most && performance.now()<until) {
+      if (busy.length>=few && queue[0].jobs.every(j=>j.last) && (busy.length>=half || queue[0].jobs.every(j=>j.last>1))) break;
       const print=queue.shift();
       if (print.state==='new') start(print);
     }
@@ -204,7 +597,13 @@ window.OddballsPress = (()=>{
       text(p.v);
       text(p.f);
     }
-    const fresh=open.filter(p=>p.state==='new');
+    // One floor can take as long as all others together, so the longest begin.
+    const fresh=open.filter(p=>p.state==='new').sort((a,b)=>b.cost-a.cost || text(b.f).length-text(a.f).length);
+    // While the engine starts nobody could hand out more work: all of it goes to the graphics driver at once.
+    if (job.key==='title' && ext && fresh.length) {
+      for (const p of fresh) start(p);
+      fresh.length=0;
+    }
     if (job.last) queue.push(...fresh); else queue.unshift(...fresh);
     if (gl && !timer) work();
   }
@@ -231,10 +630,11 @@ window.OddballsPress = (()=>{
   }
   async function load() {
     try {
-      const answer=await fetch('press.json',{cache:'no-cache',credentials:'same-origin'});
+      const mark=window.OddballsKit?.press;
+      const answer=await fetch(mark?'press.json?v='+mark:'press.json',{cache:mark?'default':'no-cache',credentials:'same-origin'});
       if (!answer.ok) throw Error('no list');
       const data=await answer.json();
-      for (let i=0;i<data.pairs.length;i+=2) prints.set(data.pairs[i]+' '+data.pairs[i+1],{v:data.pairs[i],f:data.pairs[i+1],state:'new',free:[],jobs:[],program:null});
+      for (let i=0;i<data.pairs.length;i+=2) prints.set(data.pairs[i]+' '+data.pairs[i+1],{v:data.pairs[i],f:data.pairs[i+1],cost:data.cost?.[i>>1]||0,state:'new',free:[],jobs:[],program:null});
       book=data;
     } catch(e) {
       console.info('GSN_PRESS',String(e));
@@ -302,7 +702,7 @@ window.OddballsPress = (()=>{
         const key=number(v.oddText)+' '+number(f.oddText);
         let print=prints.get(key);
         // One the engine builds by itself is kept as well when it is done with it.
-        if (!print) prints.set(key,print={v:-1,f:-1,state:'own',free:[],jobs:[],program:null});
+        if (!print) prints.set(key,print={v:-1,f:-1,cost:0,state:'own',free:[],jobs:[],program:null});
         p.oddPrint=print;
         // The engine is here before its turn came.
         if (print.state==='new' && print.v>=0) start(print);
@@ -388,28 +788,67 @@ window.OddballsPress = (()=>{
   return {
     stats,
     // The same picture settings the engine asks for. The first one to ask decides, the engine then gets this one.
+    // The answer is whether the graphics card draws.
     open(canvas) {
-      gl=canvas.getContext('webgl2',{alpha:false,depth:true,stencil:false,antialias:false,premultipliedAlpha:true,
-        preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false});
+      const ask=strict=>canvas.getContext('webgl2',{alpha:false,depth:true,stencil:false,antialias:false,premultipliedAlpha:true,
+        preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:strict});
+      const quick=ask(true);
+      gl=quick||ask(false);
+      if (!gl) return true;
+      const info=raw.getExtension.call(gl,'WEBGL_debug_renderer_info');
+      const name=String(raw.getParameter.call(gl,info?info.UNMASKED_RENDERER_WEBGL:gl.RENDERER));
+      return !!quick && !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    },
+    begin() {
       if (!gl) return;
       ext=raw.getExtension.call(gl,'KHR_parallel_shader_compile');
       load().then(()=>{settled=true;for (const job of jobs.values()) fill(job)});
     },
-    // done reaches total when the shaders of this map are ready. last: whenever there is time.
+    // Somebody waits for these places and looks at the loading page: the driver gets all their shaders at once. It then
+    // builds them while the engine puts the map together, which stops this page for seconds.
+    rush(key) {
+      const job=jobs.get(String(key));
+      if (!job || !gl || !ext) return;
+      const mine=queue.filter(p=>p.jobs.includes(job));
+      for (const p of mine) {
+        queue.splice(queue.indexOf(p),1);
+        if (p.state==='new') start(p);
+      }
+      if (busy.length && !timer) work();
+    },
+    // About how many milliseconds until the shaders of a place are ready.
+    soon(key) {
+      const job=jobs.get(String(key));
+      if (!job || !settled) return 1e9;
+      if (job.done>=job.total) return 0;
+      if (!book?.cost || queue.some(p=>p.state==='new' && p.jobs.includes(job))) return 1e9;
+      const now=performance.now();
+      return Math.max(0,...busy.filter(p=>p.jobs.includes(job)).map(p=>{
+        const spent=now-p.since;
+        return Math.max(p.cost*pace-spent,.25*spent);
+      }));
+    },
+    // Whether all shaders of a place are at least being built.
+    handed(key) {
+      const job=jobs.get(key);
+      return !!ext && settled && !queue.some(p=>p.jobs.includes(job));
+    },
+    // done reaches total when the shaders of this map are ready. last: whenever there is time, with half of the processor (1) or a quarter (2).
     want(key,last) {
       key=String(key);
       if (gl && !last) tidy(key);
       let job=jobs.get(key);
       if (job) {
+        if (last && job.last) job.last=+last;
         if (!last && job.last) {
-          job.last=false;
+          job.last=0;
           const mine=queue.filter(p=>p.jobs.includes(job));
           for (const p of mine) queue.splice(queue.indexOf(p),1);
           queue.unshift(...mine);
         }
         return job;
       }
-      job={key,done:0,total:1,last:!!last};
+      job={key,done:0,total:1,last:+last||0};
       jobs.set(key,job);
       if (!gl) job.total=0;
       else if (settled) fill(job);
@@ -424,55 +863,39 @@ window.OddballsPress = (()=>{
   };
 })();
 
-// Drain the network stream as data arrives, including while the renderer is
-// busy drawing the first frame. The game receives a bounded byte array
-// and checks both its length and its full SHA-256 before mounting it.
+// The packs of the maps. A finished one lies in the engine's file system, checked and ready to open.
 window.OddballsAssets = {
-  begin(id,version,bytes,refresh) {
-    const job={status:0,completed:0,data:null};
-    if (!Number.isInteger(id) || id<0 || id>999 || !/^[a-f0-9]{16}$/.test(version) ||
-        !Number.isInteger(bytes) || bytes<1 || bytes>33554432) {
+  begin(id,mark,bytes,full,path,refresh) {
+    const job={status:0,completed:0};
+    if (!Number.isInteger(id) || id<0 || id>999 || !/^[a-f0-9]{32}$/.test(mark) ||
+        !Number.isInteger(bytes) || bytes<1 || bytes>67108864 || !Number.isInteger(full) || full<1 || full>134217728) {
       job.status=-1;
       return job;
     }
-    const route=new URL('venue'+id+'.zip?v='+version,location.href);
-    const abort=new AbortController();
-    let timer;
-    function keepAlive() {
-      clearTimeout(timer);
-      timer=setTimeout(()=>abort.abort(),45000);
+    // The page itself has asked for those of the title.
+    const early=OddballsFirst.title.find(t=>t.row[0]===id && t.pack);
+    const pack=early && !refresh?early.pack:OddballsDepot.crate('venue'+id+'.zip',mark,bytes,full,job,refresh);
+    if (early) {
+      job.completed=early.job.completed;
+      early.pack=null;
     }
-    keepAlive();
-    (async()=>{
-      try {
-        const response=await fetch(route,{signal:abort.signal,mode:'same-origin',redirect:'error',
-          credentials:'omit',cache:refresh?'reload':'default'});
-        if (response.status!==200 || !response.body) throw Error('no scenery');
-        const reader=response.body.getReader();
-        const out=new Uint8Array(bytes);
-        for (;;) {
-          const part=await reader.read();
-          if (part.done) break;
-          if (part.value.byteLength>bytes-job.completed) throw Error('too large');
-          out.set(part.value,job.completed);
-          job.completed+=part.value.byteLength;
-          keepAlive();
-        }
-        if (job.completed!==bytes) throw Error('incomplete');
-        job.data=out;
-        job.status=1;
-      } catch(e) {
-        abort.abort();
-        job.status=-1;
-      } finally {
-        clearTimeout(timer);
-      }
-    })();
+    pack.then(out=>{
+      engine.copyToFS(path,out.buffer);
+      job.status=1;
+    }).catch(e=>{
+      console.warn('GSN_PACK',id,String(e));
+      job.status=-1;
+    });
     return job;
+  },
+  // All packs of this version. A phone keeps fewer of them for the next visit.
+  keep(marks) {
+    OddballsDepot.tidy([[OddballsKit.pack[2],0],...JSON.parse(marks)],matchMedia('(pointer:coarse)').matches?260e6:640e6);
   }
 };
 window.OddballsStart = {
   progress:report,
+  lost() {fail('The broadcast did not load. Check the connection and try again.')},
   watchVisibility(callback) {
     const visible=()=>callback(!document.hidden);
     document.addEventListener('visibilitychange',visible);
@@ -497,37 +920,75 @@ if (location.protocol==='file:') {
   const missing=Engine.getMissingFeatures({threads:false});
   if (missing.length) {
     fail('Enable hardware acceleration in a WebGL 2 browser. Missing '+missing.join(', ')+'.');
-  } else if (drawnByProcessor()) warn(play);
+  } else if (!OddballsPress.open(byId('canvas'))) warn(play);
   else play();
 }
+// The files on the host belong to another version than this page: an update came in between.
+function renew(reason) {
+  console.warn('GSN_RENEW',String(reason));
+  let last=0;
+  try {last=+sessionStorage.getItem('oddballs-renew');sessionStorage.setItem('oddballs-renew',Date.now())} catch(e) {last=Date.now()}
+  if (Date.now()-last>120000) location.reload();
+  else fail('An update is on its way. Try again in a few minutes.');
+}
 function play() {
-    OddballsPress.open(byId('canvas'));
-    const lights=OddballsPress.want('title');
-    const engine=new Engine(settings);
-    const start=performance.now();
-    // The browser builds shaders side by side, the engine one after the other. So it begins when nearly all are ready.
-    const begin=engine.start;
-    engine.start=function(override) {
-      const until=performance.now()+20000;
-      return new Promise(go=>{
-        (function look() {
-          if (lights.done>=lights.total-10 || performance.now()>until) go(); else setTimeout(look,30);
-        })();
-      }).then(()=>begin.call(this,override));
+  OddballsPress.begin();
+  const lights=OddballsPress.want('title');
+  const start=performance.now();
+  engine=new Engine(settings);
+  // The browser builds shaders side by side, the engine one after the other. So it begins when all of them are being
+  // built, and where the browser takes them one by one as well, when nearly all are ready.
+  const lit=()=>new Promise(go=>{
+    const until=performance.now()+20000;
+    (function look() {
+      if (OddballsPress.handed('title') || lights.done>=lights.total-10 || performance.now()>until) go(); else setTimeout(look,30);
+    })();
+  });
+  const show=p=>report(2+78*p,p>=.999?'Switching on the lights':'Loading the studio, '+Math.floor(100*p)+'%');
+  let ready;
+  if (OddballsFirst) {
+    const first=OddballsFirst;
+    if (window.OddballsEngine!==OddballsKit.engine) return renew('engine');
+    const watch=setInterval(()=>{
+      show(first.share());
+      if (first.share()>=1) clearInterval(watch);
+    },60);
+    // The engine gets the compiled program instead of fetching it once more.
+    const usual=engine.config.getModuleConfig;
+    engine.config.getModuleConfig=function(path,answer) {
+      const config=usual.call(this,settings.executable,answer);
+      config.instantiateWasm=(imports,done)=>{
+        first.core.then(core=>WebAssembly.instantiate(core,imports).then(made=>done(made,core)));
+        return {};
+      };
+      return config;
     };
-    engine.startGame({
-      onProgress(loaded,total) {
-        if (total<=0) return;
-        const p=Math.min(1,loaded/total);
-        report(2+78*p,p>=.999?'Switching on the lights':'Loading the studio, '+Math.floor(100*p)+'%');
-      }
-    }).then(()=>{
-      console.info('GSN_WEB_ENGINE',Math.round(performance.now()-start),'lights',lights.done+'/'+lights.total);
-      report(81);
-    }).catch(e=>{
-      console.error(e);
-      fail('The broadcast did not load. Check the connection and try again.');
+    Engine.load('data:,');
+    const core=first.core.then(core=>{
+      const mark=WebAssembly.Module.customSections(core,'gsn')[0];
+      if (!mark || new TextDecoder().decode(mark)!==OddballsKit.engine) throw Error('another version of the engine');
+      return engine.init();
     });
+    ready=Promise.all([first.pack,core]).then(async([pack])=>{
+      await lit();
+      const name=settings.mainPack||settings.executable+'.pck';
+      await engine.preloadFile(pack.buffer,name);
+      first.pack=null;
+      return engine.start({args:['--main-pack',name,...(settings.args||[])]});
+    });
+  } else {
+    const begin=engine.start;
+    engine.start=function(override) {return lit().then(()=>begin.call(this,override))};
+    ready=engine.startGame({onProgress(loaded,total) {if (total>0) show(Math.min(1,loaded/total))}});
+  }
+  ready.then(()=>{
+    console.info('GSN_WEB_ENGINE',Math.round(performance.now()-start),'lights',lights.done+'/'+lights.total);
+    if (!OddballsFirst || OddballsFirst.share()>=1) report(81);
+  }).catch(e=>{
+    console.error(e);
+    if (/version|size|crate|damaged/.test(String(e))) renew(e);
+    else fail('The broadcast did not load. Check the connection and try again.');
+  });
 }
 </script>
 </body>
