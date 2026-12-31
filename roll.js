@@ -8,8 +8,7 @@ const GAMES=[
  {id:'golf',mode:4,name:'Golf',hue:'#fbab18',say:'36 holes with windmills, wormholes and one very smug snowman.',tip:'Check the slope first. A safe bank often beats the straight line over water.'},
  {id:'pool',mode:5,name:'Billiards',hue:'#0f9f94',on:'#f6e8c8',say:'A proper table, proper angles, and an audience with opinions.',tip:'Watch where the cue ball ends up. The next shot starts there.'},
  {id:'soccer',mode:7,name:'Soccer',hue:'#6b3fa3',on:'#f6e8c8',say:'Three a side and a keeper each. Nobody has feet that matter.',tip:'A quick tap passes. Aim for the side the keeper isn’t.'},
- {id:'ice',mode:9,name:'Ice Breakers',hue:'#ec4b2c',say:'Every tile you touch cracks. So does everybody’s plan.',tip:'Keep a way out before the last crack. Springs throw you back up a floor.'},
- {id:'lava',mode:12,name:'Lava Climb',hue:'#fbab18',say:'The floor is lava, and it’s coming up.',tip:'Start the next jump at the lip and land on the arrows.'}];
+ {id:'ice',mode:9,name:'Ice Breakers',hue:'#ec4b2c',say:'Every tile you touch cracks. So does everybody’s plan.',tip:'Keep a way out before the last crack. Springs throw you back up a floor.'}];
 const ALIENS=[['Blip','The optimist','#91d749'],['Gloop','The daydream','#32c2ec'],['Zorb','The rival','#ae57de'],['Squig','The trickster','#ff77ab'],
  ['Bolt','The engineer','#ffce3f'],['Ember','The firecracker','#ff8642'],['Cosmo','The nap champ','#a7c4ff'],['Void','The mystery','#4b519c']];
 const $=s=>document.querySelector(s), el=(tag,more={},...kids)=>{const e=Object.assign(document.createElement(tag),more);e.append(...kids);return e};
@@ -36,7 +35,7 @@ function sound(v,on){
 }
 for(const v of videos){near.observe(v);button(v).onclick=()=>sound(v,front!==v)}
 
-/* The ten games. On a phone the picture opens under the chosen name. */
+/* The nine games. On a phone the picture opens under the chosen name. */
 const list=$('#list'), stage=$('#stage'), film=stage.querySelector('video'), narrow=matchMedia('(max-width:760px)');
 let chosen=-1;
 function choose(i){

@@ -1,6 +1,6 @@
 # Orbital Oddballs
 
-Eight aliens in glass balls, ten games and 142 places to roll. A party game for one to four players on one screen, or up to eight online. For the browser, Windows and Android.
+Eight aliens in glass balls, nine games and 138 places to roll. A party game for one to four players on one screen, or up to eight online. For the browser, Windows and Android.
 
 **[Look around and play](https://treymun.github.io/orbital-oddballs-play/)**
 
