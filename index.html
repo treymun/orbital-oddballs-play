@@ -1,112 +1,46 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Orbital Oddballs</title>
-<meta name="description" content="Eight aliens in glass balls, nine games and 138 places to roll. A party game for one to four players, in your browser, on Windows or on Android.">
-<meta name="theme-color" content="#f6e8c8">
-<meta property="og:title" content="Orbital Oddballs">
-<meta property="og:description" content="Eight aliens in glass balls, nine games, 138 places to roll. Play it in your browser, on Windows or on Android.">
-<meta property="og:type" content="website">
-<meta property="og:image" content="https://treymun.github.io/orbital-oddballs-play/media/share.jpg">
-<link rel="icon" href="media/icon.png">
-<link rel="preload" href="fonts/Oddball.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<svg id="course" aria-hidden="true"></svg>
-<div id="ball" aria-hidden="true"><img src="media/ball.png" alt=""></div>
-
-<header class="top">
-  <div class="title">
-    <h1><span>Orbital</span> Oddballs</h1>
-    <p class="lead">Eight aliens in glass balls. Nine games. One very breakable solar system. For one to four players on the same screen, or up to eight online.</p>
-    <nav class="menu" aria-label="Main">
-      <a class="row play" href="play/">Play in your browser</a>
-      <a class="row" href="https://github.com/treymun/orbital-oddballs-play/releases/latest/download/OrbitalOddballs-Windows.zip">Download for Windows</a>
-      <a class="row" href="https://github.com/treymun/orbital-oddballs-play/releases/latest/download/OrbitalOddballs-Android.apk">Download for Android</a>
-      <a class="row" href="#games">The nine games</a>
-      <a class="row" href="#places">The places</a>
-      <a class="row" href="#aliens">The aliens</a>
-      <a class="row" href="#controls">How to steer</a>
-    </nav>
-  </div>
-  <figure class="frame" id="reel">
-    <video muted loop playsinline preload="metadata" poster="media/race.jpg" data-src="media/race.mp4" aria-label="An alien in a glass ball races down a lane in the sea"></video>
-    <button class="sound" type="button" aria-pressed="false">Sound on</button>
-  </figure>
-</header>
-
-<main>
-<section id="games">
-  <h2>Pick a game</h2>
-  <div class="games">
-    <ol class="list" id="list"></ol>
-    <div class="stage" id="stage">
-      <figure class="picture"><video muted loop playsinline preload="none"></video></figure>
-      <p class="say"></p>
-      <button class="sound" type="button" aria-pressed="false">Sound on</button>
-      <p class="tip"></p>
-    </div>
-  </div>
-</section>
-
-<section id="places">
-  <h2>138 places to roll</h2>
-  <p class="note">Every picture is one map, straight out of the game. <b id="place">Pick one for its name.</b></p>
-  <div class="sheet" id="sheet"></div>
-</section>
-
-<section id="aliens">
-  <h2>Who’s rolling?</h2>
-  <ul class="grid" id="grid"></ul>
-</section>
-
-<section id="controls">
-  <h2>How to steer</h2>
-  <div class="how">
-    <table>
-      <thead><tr><td></td><th scope="col">Keyboard</th><th scope="col">Gamepad</th><th scope="col">Touch</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Roll, steer, aim</th><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</td><td>Left stick</td><td>Drag on the left</td></tr>
-        <tr><th scope="row">Punch, jump, use</th><td><kbd>Space</kbd></td><td><kbd>A</kbd></td><td>Big button</td></tr>
-        <tr><th scope="row">Brake, guard</th><td><kbd>Shift</kbd></td><td><kbd>B</kbd></td><td>Small button</td></tr>
-        <tr><th scope="row">Pause</th><td><kbd>Esc</kbd></td><td>Start</td><td>Corner button</td></tr>
-        <tr><th scope="row">Talk to others online</th><td>Hold <kbd>T</kbd></td><td>Hold the left shoulder button</td><td>Microphone button</td></tr>
-      </tbody>
-    </table>
-    <div class="plain">
-      <p>Two people can share a keyboard: player 2 joins with <kbd>J</kbd> and plays with the arrows, <kbd>Enter</kbd> and <kbd>Ctrl</kbd>. In the browser it’s the period key instead of <kbd>Ctrl</kbd>.</p>
-      <p>With gamepads it’s up to four, on a split screen where the game needs one.</p>
-      <p>Computer players fill the empty seats, from Easy to Expert.</p>
-    </div>
-  </div>
-</section>
-
-<section id="before">
-  <h2>Before you roll</h2>
-  <ul class="facts">
-    <li><b>A computer works best.</b> Use Chrome or Edge with a graphics card from the last few years. Phones and tablets are an experiment.</li>
-    <li><b>The first visit loads about <span id="first">49</span> MB.</b> Each new map loads its own scenery after that, usually 20 to 45 MB, so take Wi-Fi.</li>
-    <li id="iphone"><b>On an iPhone or iPad,</b> open the Share menu and choose Add to Home Screen. Then the game opens in full screen with its own icon and keeps its own save. It needs iOS 16.4 or newer. This is new, and so far only tested in an imitation of an iPhone.</li>
-    <li><b>Your unlocks stay in this browser.</b> Clearing its site data clears them too.</li>
-    <li><b>Play together from anywhere.</b> Choose Play Online and join a lobby from the list, or open your own. Private lobbies need a code. Windows, Android and browser players meet in the same lobby, up to eight, one on each device.</li>
-    <li><b>Talk while you play.</b> Online lobbies have voice chat: hold the talk button and speak. Your browser or phone asks first if the game may use the microphone. It starts switched on in private lobbies and off in public ones, and you can mute anybody. The server passes voices on and records nothing. Headphones help.</li>
-    <li id="windows"><b>The Windows version has every map on board.</b> It’s a ZIP of 952 MB. Unpack it and start OrbitalOddballs.exe.</li>
-    <li><b>Windows may warn you first,</b> because the game isn’t signed. Choose “More info”, then “Run anyway”.</li>
-    <li id="android"><b>The Android version is one file of 982 MB.</b> Your phone asks first if your browser may install apps. It’s new and so far only tested on an emulator.</li>
-  </ul>
-  <a class="row play big" href="play/">Play now</a>
-  <a class="row" href="https://github.com/treymun/orbital-oddballs-play/releases/latest/download/OrbitalOddballs-Windows.zip">Download for Windows</a>
-  <a class="row" href="https://github.com/treymun/orbital-oddballs-play/releases/latest/download/OrbitalOddballs-Android.apk">Download for Android</a>
-</section>
-</main>
-
-<footer>
-  <p>Orbital Oddballs. Models and reference art were created with Meshy and OpenAI image generation, then modelled, rigged, animated and rebuilt in Blender. The music, voices and sounds were made with ElevenLabs. It runs on the <a href="https://godotengine.org">Godot Engine</a>.</p>
-  <p><a href="licenses/">Licences and notices</a></p>
-</footer>
-<script src="roll.js" defer></script>
-</body>
-</html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbital Oddballs has its own address now</title>
+<link rel="canonical" href="https://orbitaloddballs.com/">
+<style>
+  html{background:#f6e8c8;color:#241a3c;font:600 18px/1.5 system-ui,sans-serif}
+  body{max-width:30rem;margin:18vh auto;padding:0 1.5rem}
+  h1{font-size:1.9rem;line-height:1.15;margin:0 0 .6rem}
+  a{display:inline-block;margin-top:1.2rem;padding:.7rem 1.3rem;border-radius:2rem;background:#ec4b2c;color:#241a3c;text-decoration:none}
+</style>
+<h1>Orbital Oddballs has its own address now</h1>
+<p>You are on your way to orbitaloddballs.com. Your progress comes along.</p>
+<a id="go" href="https://orbitaloddballs.com/">Go there</a>
+<script>
+// A browser keeps a save for one address only, so this page sends it along, behind the # where no server sees it.
+// The save also stays here. Invitations (?room=...) keep their code.
+(async()=>{
+  const target='https://orbitaloddballs.com/'+location.search;
+  const save=()=>new Promise((ok,no)=>{
+    const q=indexedDB.open('/userfs');
+    let fresh=false;
+    q.onupgradeneeded=()=>{fresh=true};
+    q.onerror=()=>no(q.error);
+    q.onsuccess=()=>{
+      const db=q.result;
+      if (fresh || !db.objectStoreNames.contains('FILE_DATA')) {db.close();if (fresh) indexedDB.deleteDatabase('/userfs');ok(null);return}
+      const ask=db.transaction('FILE_DATA').objectStore('FILE_DATA').get('/userfs/godot/app_userdata/Orbital Oddballs/gsn/local.json');
+      ask.onsuccess=()=>{db.close();ok(ask.result?ask.result.contents:null)};
+      ask.onerror=()=>{db.close();no(ask.error)};
+    };
+  });
+  let more=location.hash;
+  try {
+    const found=await Promise.race([save(),new Promise(ok=>setTimeout(ok,3000))]);
+    if (found && found.length<60000) {
+      let text='';
+      for (const byte of found) text+=String.fromCharCode(byte);
+      more='#bring='+btoa(text).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    }
+  } catch(e) {}
+  document.getElementById('go').href=target+more;
+  location.replace(target+more);
+})();
+</script>
